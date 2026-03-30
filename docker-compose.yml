@@ -1,0 +1,36 @@
+# Eclair SN66 Docker Compose
+services:
+  validator:
+    build: .
+    container_name: eclair-validator
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ~/.bittensor/wallets:/root/.bittensor/wallets:ro
+      - ./state:/app/state
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  api:
+    build: .
+    container_name: eclair-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3710:3710"
+    volumes:
+      - ./state:/app/state
+    command: ["uvicorn", "api.server:app", "--host", "0.0.0.0", "--port", "3710"]
+
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    environment:
+      - WATCHTOWER_POLL_INTERVAL=300
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_LABEL_ENABLE=true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

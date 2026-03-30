@@ -1,0 +1,33 @@
+[project]
+name = "eclair"
+version = "0.1.0"
+description = "Eclair SN66 — Image-to-Video Generation Subnet on Bittensor"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+dependencies = [
+    "aiohttp>=3.9.0",
+    "bittensor>=8.0.0",
+    "bittensor-wallet>=2.0.0",
+    "click>=8.0.0",
+    "minio>=7.2.0",
+    "openai>=1.0.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.3.0",
+]
+
+[project.scripts]
+eclair = "eclair:main_sync"
+
+[tool.setuptools]
+py-modules = ["eclair"]
+
+[tool.setuptools.packages.find]
+include = ["eval*", "api*"]
+exclude = ["state*", "scripts*"]

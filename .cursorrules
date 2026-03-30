@@ -1,0 +1,39 @@
+You are working in the Eclair repository — an Image-to-Video generation subnet (SN66) on Bittensor.
+
+# Architecture
+- Chi/Distil pattern: single long-running process, no synapse/axon/dendrite
+- Miners commit Chutes I2V slugs on-chain via Commitments pallet
+- Validator downloads real videos, extracts frames, queries miners, scores via GPT-4o
+- Winner-take-all with epsilon beat threshold (king-of-the-hill)
+
+# Project Structure
+- eclair.py: Main validator (sample generation + weight setting loops)
+- miner.py: One-shot commitment script
+- eval/: Evaluation modules (video processing, scoring)
+- api/: FastAPI dashboard backend
+- scripts/: Auto-update, run scripts
+- state/: Runtime state (scores, history, progress)
+
+# Key Files
+- eclair.py: The core — two async loops (sample generation + weight setting)
+- eval/video.py: ffmpeg wrappers for frame extraction, clip cutting
+- eval/scoring.py: Winner-take-all weight computation
+- api/server.py: Dashboard API (metagraph, scores, commitments, price)
+- miner.py: One-shot chute commitment
+
+# Environment Variables (see env.example)
+- CHUTES_API_KEY: For querying miner I2V chutes
+- OPENAI_API_KEY: For GPT-4o video evaluation
+- HIPPIUS_SEED_PHRASE: For S3 video storage
+
+# Scoring
+- GPT-4o forced choice: which video (original vs generated) looks more real?
+- Win rate = wins / total samples per miner
+- Winner-take-all: best win-rate miner gets 100% of emissions
+- Epsilon threshold: challenger must beat king by 5% to dethrone
+
+# Bittensor
+- Network: finney
+- NetUID: 66
+- Miners commit: {"generator_chute": "<chute-slug>"}
+- One commitment per hotkey, permanently (first commit wins)
